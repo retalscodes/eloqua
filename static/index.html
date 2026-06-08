@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Wordsmith</title>
+  <style>
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a22;
+      --surface2: #22222e;
+      --border: #2e2e3e;
+      --accent: #a78bfa;
+      --accent2: #7c3aed;
+      --green: #34d399;
+      --red: #f87171;
+      --yellow: #fbbf24;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 24px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--accent);
+    }
+
+    .logo span { color: var(--text); }
+
+    nav {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 20px;
+      border-radius: 99px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover { border-color: var(--accent); color: var(--text); }
+    .nav-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    .mode { display: none; }
+    .mode.active { display: block; }
+
+    .mode-header {
+      margin-bottom: 28px;
+    }
+
+    .mode-header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .mode-header p { color: var(--muted); font-size: 0.95rem; }
+
+    /* ── Textarea ── */
+    textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 1rem;
+      padding: 18px;
+      resize: vertical;
+      min-height: 180px;
+      line-height: 1.6;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--muted); }
+
+    /* ── Pill options ── */
+    .pill-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 16px;
+      border-radius: 99px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .pill:hover { border-color: var(--accent); color: var(--text); }
+    .pill.active { background: var(--accent2); border-color: var(--accent); color: #fff; }
+
+    /* ── Button ── */
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 99px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+
+    /* ── Result card ── */
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-top: 24px;
+      animation: fadeUp 0.3s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .result-text {
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    /* ── Scores ── */
+    .score-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .score-chip {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 20px;
+      flex: 1;
+      text-align: center;
+    }
+
+    .score-chip .val {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .score-chip .lbl {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .score-up { color: var(--green); }
+    .score-down { color: var(--red); }
+    .score-same { color: var(--yellow); }
+
+    /* ── Debate ── */
+    .debate-setup { }
+
+    .position-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 1.05rem;
+      padding: 16px 20px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .position-input:focus { border-color: var(--accent); }
+    .position-input::placeholder { color: var(--muted); }
+
+    .debate-arena { display: none; }
+
+    .chat-window {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      min-height: 320px;
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .chat-window::-webkit-scrollbar { width: 6px; }
+    .chat-window::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .bubble {
+      max-width: 78%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .bubble.user {
+      background: var(--accent2);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .bubble.ai {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .bubble .who {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .debate-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .debate-input-row textarea {
+      min-height: 60px;
+      max-height: 120px;
+      resize: none;
+      flex: 1;
+    }
+
+    .debate-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .round-badge {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 5px 14px;
+      border-radius: 99px;
+    }
+
+    /* ── Spinner ── */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Verdict ── */
+    .verdict-card {
+      background: linear-gradient(135deg, var(--surface), var(--surface2));
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-top: 20px;
+      animation: fadeUp 0.3s ease;
+    }
+
+    .verdict-card h3 {
+      color: var(--accent);
+      margin-bottom: 14px;
+      font-size: 1.1rem;
+    }
+
+    .review-result {
+      white-space: pre-wrap;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Word<span>smith</span></div>
+  <nav>
+    <button class="nav-btn active" data-mode="rephrase">✍️ Rephrase</button>
+    <button class="nav-btn" data-mode="review">🔍 Review</button>
+    <button class="nav-btn" data-mode="debate">⚔️ Debate</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ── REPHRASE ── -->
+  <div class="mode active" id="mode-rephrase">
+    <div class="mode-header">
+      <h1>Rephrase</h1>
+      <p>Rewrite your text in any style. See how readability changes.</p>
+    </div>
+
+    <textarea id="rephrase-input" placeholder="Paste or type your text here…" rows="7"></textarea>
+
+    <div class="pill-group" id="style-pills">
+      <button class="pill active" data-style="formal">Formal</button>
+      <button class="pill" data-style="casual">Casual</button>
+      <button class="pill" data-style="eli5">ELI5</button>
+      <button class="pill" data-style="academic">Academic</button>
+      <button class="pill" data-style="persuasive">Persuasive</button>
+    </div>
+
+    <button class="btn" id="rephrase-btn">Rephrase →</button>
+
+    <div id="rephrase-result" style="display:none">
+      <div class="score-row">
+        <div class="score-chip">
+          <div class="val" id="orig-score">—</div>
+          <div class="lbl">Original Readability</div>
+        </div>
+        <div class="score-chip">
+          <div class="val" id="new-score">—</div>
+          <div class="lbl">New Readability</div>
+        </div>
+        <div class="score-chip">
+          <div class="val" id="score-delta">—</div>
+          <div class="lbl">Change</div>
+        </div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">Rephrased</div>
+        <div class="result-text" id="rephrase-output"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── REVIEW ── -->
+  <div class="mode" id="mode-review">
+    <div class="mode-header">
+      <h1>Review</h1>
+      <p>Get honest, editorial feedback on your writing.</p>
+    </div>
+
+    <textarea id="review-input" placeholder="Paste your writing here — essay, paragraph, email, anything…" rows="9"></textarea>
+
+    <div style="margin: 16px 0;">
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px;">Reviewer Persona <span style="opacity:0.5">(optional)</span></div>
+      <input
+        id="persona-input"
+        type="text"
+        placeholder="e.g. a gothic romance literature professor, a harsh newspaper editor, a Hemingway fan…"
+        style="width:100%; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); color:var(--text); font-size:0.95rem; padding:13px 16px; font-family:inherit; outline:none; transition:border-color 0.2s;"
+        onfocus="this.style.borderColor='var(--accent)'"
+        onblur="this.style.borderColor='var(--border)'"
+      />
+      <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">When set, this overrides the focus pills below and reviews entirely from that perspective with rephrasing suggestions.</div>
+    </div>
+
+    <div class="pill-group" id="focus-pills">
+      <button class="pill active" data-focus="general">General</button>
+      <button class="pill" data-focus="argument">Argument</button>
+      <button class="pill" data-focus="clarity">Clarity</button>
+      <button class="pill" data-focus="structure">Structure</button>
+    </div>
+
+    <button class="btn" id="review-btn">Get Review →</button>
+
+    <div id="review-result" style="display:none">
+      <div class="result-card">
+        <div class="result-label">Feedback</div>
+        <div class="review-result" id="review-output"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DEBATE ── -->
+  <div class="mode" id="mode-debate">
+    <div class="mode-header">
+      <h1>Debate</h1>
+      <p>State your position. AI argues the other side. Score at the end.</p>
+    </div>
+
+    <div class="debate-setup" id="debate-setup">
+      <input
+        class="position-input"
+        id="position-input"
+        placeholder="State your position… e.g. 'Social media does more harm than good'"
+      />
+      <br><br>
+      <button class="btn" id="start-debate-btn">Start Debate →</button>
+    </div>
+
+    <div class="debate-arena" id="debate-arena">
+      <div class="debate-controls" style="margin-bottom:12px">
+        <div>
+          <span style="color:var(--muted); font-size:0.85rem">Position: </span>
+          <span id="position-display" style="font-weight:600; color:var(--accent)"></span>
+        </div>
+        <span class="round-badge" id="round-display">Round 1</span>
+      </div>
+
+      <div class="chat-window" id="chat-window"></div>
+
+      <div class="debate-input-row">
+        <textarea id="debate-input" placeholder="Your argument…"></textarea>
+        <button class="btn" id="send-btn" style="align-self:flex-end">Send</button>
+      </div>
+
+      <div class="debate-controls" style="margin-top:14px">
+        <button class="btn secondary" id="reset-debate-btn">↺ New Debate</button>
+        <button class="btn" id="end-debate-btn" style="background: var(--surface2); border:1px solid var(--border)">🏁 End & Score</button>
+      </div>
+
+      <div id="verdict-result"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // ── Navigation ──────────────────────────────────────────────────────────────
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const modes = document.querySelectorAll('.mode');
+
+  navBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      navBtns.forEach(b => b.classList.remove('active'));
+      modes.forEach(m => m.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('mode-' + btn.dataset.mode).classList.add('active');
+    });
+  });
+
+  // ── Pill selectors ──────────────────────────────────────────────────────────
+  function setupPills(groupId) {
+    const group = document.getElementById(groupId);
+    group.querySelectorAll('.pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        group.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+      });
+    });
+  }
+
+  setupPills('style-pills');
+  setupPills('focus-pills');
+
+  // ── Loading state ───────────────────────────────────────────────────────────
+  function setLoading(btn, loading) {
+    if (loading) {
+      btn.disabled = true;
+      btn.dataset.orig = btn.textContent;
+      btn.innerHTML = '<span class="spinner"></span>Thinking…';
+    } else {
+      btn.disabled = false;
+      btn.textContent = btn.dataset.orig;
+    }
+  }
+
+  // ── Rephrase ────────────────────────────────────────────────────────────────
+  document.getElementById('rephrase-btn').addEventListener('click', async () => {
+    const text = document.getElementById('rephrase-input').value.trim();
+    if (!text) return;
+    const style = document.querySelector('#style-pills .pill.active').dataset.style;
+    const btn = document.getElementById('rephrase-btn');
+
+    setLoading(btn, true);
+    try {
+      const res = await fetch('/api/rephrase', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, style })
+      });
+      const data = await res.json();
+
+      document.getElementById('rephrase-output').textContent = data.rephrased;
+      document.getElementById('orig-score').textContent = data.original_score;
+      document.getElementById('new-score').textContent = data.rephrased_score;
+
+      const delta = (data.rephrased_score - data.original_score).toFixed(1);
+      const deltaEl = document.getElementById('score-delta');
+      deltaEl.textContent = (delta > 0 ? '+' : '') + delta;
+      deltaEl.className = 'val ' + (delta > 0 ? 'score-up' : delta < 0 ? 'score-down' : 'score-same');
+
+      document.getElementById('rephrase-result').style.display = 'block';
+    } finally {
+      setLoading(btn, false);
+    }
+  });
+
+  // ── Review ───────────────────────────────────────────────────────────────────
+  document.getElementById('review-btn').addEventListener('click', async () => {
+    const text = document.getElementById('review-input').value.trim();
+    if (!text) return;
+    const focus = document.querySelector('#focus-pills .pill.active').dataset.focus;
+    const persona = document.getElementById('persona-input').value.trim();
+    const btn = document.getElementById('review-btn');
+
+    setLoading(btn, true);
+    try {
+      const res = await fetch('/api/review', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, focus, persona })
+      });
+      const data = await res.json();
+      document.getElementById('review-output').textContent = data.review;
+      document.getElementById('review-result').style.display = 'block';
+    } finally {
+      setLoading(btn, false);
+    }
+  });
+
+  // ── Debate ───────────────────────────────────────────────────────────────────
+  let debateHistory = [];
+  let debateRound = 0;
+  let debatePosition = '';
+
+  function addBubble(role, content) {
+    const win = document.getElementById('chat-window');
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble ' + (role === 'user' ? 'user' : 'ai');
+    bubble.innerHTML = `<div class="who">${role === 'user' ? 'You' : 'AI Opponent'}</div>${content}`;
+    win.appendChild(bubble);
+    win.scrollTop = win.scrollHeight;
+  }
+
+  document.getElementById('start-debate-btn').addEventListener('click', async () => {
+    const pos = document.getElementById('position-input').value.trim();
+    if (!pos) return;
+    debatePosition = pos;
+    debateHistory = [];
+    debateRound = 1;
+
+    document.getElementById('debate-setup').style.display = 'none';
+    document.getElementById('debate-arena').style.display = 'block';
+    document.getElementById('position-display').textContent = pos;
+    document.getElementById('round-display').textContent = 'Round 1';
+    document.getElementById('chat-window').innerHTML = '';
+    document.getElementById('verdict-result').innerHTML = '';
+
+    const btn = document.getElementById('start-debate-btn');
+    setLoading(btn, true);
+    try {
+      const res = await fetch('/api/debate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ position: pos, history: [], round: 1 })
+      });
+      const data = await res.json();
+      debateHistory.push({ role: 'assistant', content: data.response });
+      addBubble('assistant', data.response);
+    } finally {
+      setLoading(btn, false);
+    }
+  });
+
+  document.getElementById('send-btn').addEventListener('click', async () => {
+    const input = document.getElementById('debate-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    debateHistory.push({ role: 'user', content: text });
+    addBubble('user', text);
+    input.value = '';
+    debateRound++;
+    document.getElementById('round-display').textContent = `Round ${debateRound}`;
+
+    const btn = document.getElementById('send-btn');
+    setLoading(btn, true);
+    try {
+      const res = await fetch('/api/debate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ position: debatePosition, history: debateHistory, round: debateRound })
+      });
+      const data = await res.json();
+      debateHistory.push({ role: 'assistant', content: data.response });
+      addBubble('assistant', data.response);
+    } finally {
+      setLoading(btn, false);
+    }
+  });
+
+  document.getElementById('debate-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      document.getElementById('send-btn').click();
+    }
+  });
+
+  document.getElementById('end-debate-btn').addEventListener('click', async () => {
+    if (debateHistory.length < 2) return;
+    const btn = document.getElementById('end-debate-btn');
+    setLoading(btn, true);
+    try {
+      const res = await fetch('/api/debate/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ position: debatePosition, history: debateHistory, round: debateRound })
+      });
+      const data = await res.json();
+      document.getElementById('verdict-result').innerHTML = `
+        <div class="verdict-card">
+          <h3>🏁 Debate Verdict</h3>
+          <div class="result-text">${data.score}</div>
+        </div>`;
+    } finally {
+      setLoading(btn, false);
+    }
+  });
+
+  document.getElementById('reset-debate-btn').addEventListener('click', () => {
+    debateHistory = [];
+    debateRound = 0;
+    debatePosition = '';
+    document.getElementById('debate-arena').style.display = 'none';
+    document.getElementById('debate-setup').style.display = 'block';
+    document.getElementById('position-input').value = '';
+    document.getElementById('verdict-result').innerHTML = '';
+  });
+</script>
+</body>
+</html>
